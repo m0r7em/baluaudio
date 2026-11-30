@@ -1,0 +1,28 @@
+// Which videos count as movies or shows.
+'use strict';
+const { judge } = require('../extension/core/spotter.js');
+const base = { path: '/', title: '', protectedStream: false, width: 1280, height: 720, where: 'films', minMinutes: 18 };
+let failed = 0;
+const t = (want, name, f) => { const r = judge(Object.assign({}, base, f)); const ok = r.match === want; if (!ok) failed++; console.log(ok ? 'ok  ' : 'FAIL', name, '->', r.match, r.service || '', r.reason); };
+const m = (x) => x * 60;
+t(true, 'Netflix film', { host: 'www.netflix.com', path: '/watch/1', duration: m(118), protectedStream: true });
+t(true, 'Netflix 22-min episode', { host: 'www.netflix.com', path: '/watch/1', duration: m(22), protectedStream: true });
+t(false, 'Netflix trailer on the home page', { host: 'www.netflix.com', path: '/browse', duration: m(1.5), protectedStream: true });
+t(true, 'ZDF film', { host: 'www.zdf.de', path: '/filme/x', duration: m(88) });
+t(true, 'ARD live', { host: 'www.ardmediathek.de', path: '/live/x', duration: Infinity });
+t(true, 'Prime on amazon.de', { host: 'www.amazon.de', path: '/gp/video/detail/x', duration: m(50), protectedStream: true });
+t(false, 'Amazon product clip', { host: 'www.amazon.de', path: '/dp/B00', duration: m(1) });
+t(true, 'unknown site, 2-hour film', { host: 'films.example', path: '/watch/x', duration: m(121) });
+t(true, 'unknown site, 24-min episode', { host: 'shows.example', path: '/play/x', title: 'X S02E04', duration: m(24) });
+t(true, 'Jellyfin at home', { host: '192.168.1.5', path: '/web/', title: 'Jellyfin', duration: m(43) });
+t(false, 'news clip', { host: 'news.example', path: '/video/1', duration: m(3) });
+t(false, 'YouTube vlog, 25 min', { host: 'www.youtube.com', path: '/watch', title: 'My week', duration: m(25) });
+t(true, 'YouTube full movie', { host: 'www.youtube.com', path: '/watch', title: 'X (Full Movie)', duration: m(95) });
+t(false, 'YouTube podcast, 2 h', { host: 'www.youtube.com', path: '/watch', title: 'Talk 12', duration: m(120) });
+t(false, 'Twitch', { host: 'www.twitch.tv', path: '/x', duration: Infinity });
+t(false, 'video call', { host: 'meet.google.com', path: '/x', duration: Infinity });
+t(false, 'small corner preview', { host: 'films.example', path: '/', duration: m(100), width: 200, height: 112 });
+t(false, 'not known yet', { host: 'www.netflix.com', path: '/watch/1', duration: NaN });
+t(true, 'rule: always', { host: 'www.youtube.com', path: '/watch', duration: m(5), rule: 'always' });
+t(false, 'rule: never', { host: 'www.netflix.com', path: '/watch/1', duration: m(110), rule: 'never' });
+process.exit(failed ? 1 : 0);
