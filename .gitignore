@@ -1,0 +1,9 @@
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Packed copy of extension/
+/extension.zip
+
+# Pictures taken by the launcher and browser checks
+/shots/
