@@ -1,0 +1,77 @@
+{
+  "manifest_version": 3,
+  "name": "Evenkeel",
+  "version": "1.1.0",
+  "description": "Softens explosions and lifts conversations while you stream movies and TV shows.",
+  "minimum_chrome_version": "119",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Evenkeel",
+    "default_popup": "pages/popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "48": "icons/48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service.js"
+  },
+  "permissions": [
+    "storage",
+    "tabCapture",
+    "offscreen",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "core/voice.js",
+        "core/leveller.js",
+        "core/settings.js",
+        "core/spotter.js",
+        "core/engine.js",
+        "content/watch.js"
+      ],
+      "all_frames": true,
+      "match_origin_as_fallback": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "core/worklet.js",
+        "core/voice.js",
+        "core/leveller.js",
+        "model/silero_vad_16k.safetensors"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ],
+  "commands": {
+    "toggle": {
+      "suggested_key": {
+        "default": "Alt+Shift+E"
+      },
+      "description": "Turn Evenkeel on or off"
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArScPST4BRun1xqZzeq7y90gdKF2Dc2s0fu8EE3bEWvn2FtyqDIU6XV1DnIUaJDuGVrVQEuCBcIdVJfv6YTvZf+cf+OLffVBFFCmy4h5BWC4yePFJqWaPYsnp8O0rsjby3w6q0v7FNcjH/VjR1s3p1bC70PK+1xYVd3wJulkmmJk9VMvC4zS0ehHBMnYODz9AliKEoST1S7oMjTnrO75E8xDuHsEL7NAc/z6po1+WADtJzwQzax4EJU694qZxyxYYD2jEBEbPY5DrxWbTdlygx6OF8Ks4G2xidv6f070Y1tymSu6t9R2bSxGXsHOXCyUf+bvDXNbKdjxrxJFqBSyD4wIDAQAB"
+}
