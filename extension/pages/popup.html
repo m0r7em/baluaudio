@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Evenkeel</title>
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="popup.css">
+<header>
+  <span class="mark"><img src="../icons/48.png" alt="">Evenkeel</span>
+  <input id="power" class="switch" type="checkbox" role="switch" aria-label="Evenkeel on or off">
+</header>
+<section id="now">
+  <p id="what"></p>
+  <canvas id="scope" width="616" height="192" aria-hidden="true"></canvas>
+  <div id="reading"><strong id="state"></strong><span id="gain"></span></div>
+  <p id="problem" hidden></p>
+  <button id="whole" class="btn" hidden></button>
+</section>
+<section id="feel">
+  <div class="seg" id="presets" role="group" aria-label="Strength">
+    <button data-p="gentle">Gentle</button><button data-p="balanced">Balanced</button><button data-p="night">Night</button>
+  </div>
+  <label class="slide loud"><b>Soften loud sounds</b><output id="softenOut"></output><input id="soften" type="range" min="0" max="100"></label>
+  <label class="slide"><b>Lift conversations</b><output id="liftOut"></output><input id="lift" type="range" min="0" max="100"></label>
+  <label class="pick-ai"><span><b>AI listening</b><small id="aiNote"></small></span><input id="ai" class="switch" type="checkbox" role="switch" aria-label="AI listening"></label>
+</section>
+<section id="site">
+  <span id="host"></span>
+  <div class="seg" id="rule" role="group" aria-label="On this site">
+    <button data-r="auto">Automatic</button><button data-r="always">Always</button><button data-r="never">Never</button>
+  </div>
+</section>
+<footer><a href="#" id="try">Try it</a><a href="#" id="more">Settings</a></footer>
+<script src="../core/settings.js"></script>
+<script src="scope.js"></script>
+<script src="popup.js"></script>
+</html>

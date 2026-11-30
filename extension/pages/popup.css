@@ -1,0 +1,17 @@
+body { width: 340px; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 10px; }
+section { padding: 0 16px; }
+#now { padding-bottom: 14px; }
+#what { color: var(--soft); min-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#scope { display: block; width: 308px; height: 96px; margin: 8px 0; border-radius: 8px; background: #10141b; }
+#reading { display: flex; justify-content: space-between; align-items: baseline; min-height: 24px; }
+#state { font-size: 17px; }
+#gain { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#problem { color: var(--text); background: var(--panel); border-radius: 8px; padding: 10px 12px; margin-top: 8px; }
+#whole { width: 100%; margin-top: 8px; }
+#feel { background: var(--panel); padding: 14px 16px 12px; display: grid; gap: 12px; }
+#site { padding-top: 14px; display: grid; gap: 8px; }
+#host { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#site .seg { background: var(--panel); }
+footer { display: flex; justify-content: space-between; padding: 12px 16px 14px; }
+body.off #scope, body.off #feel { opacity: .45; }
