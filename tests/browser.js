@@ -18,6 +18,8 @@ let failed = 0;
 const check = (name, ok, info = '') => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}  ${info}`); };
 
 const PORT = 18733;
+// Extra browser switches, e.g. EVENKEEL_BROWSER_FLAGS=--no-sandbox where the sandbox cannot start (root, CI).
+const FLAGS = (process.env.EVENKEEL_BROWSER_FLAGS || '').split(/\s+/).filter(Boolean);
 const V = (src, extra = '') => `<video id=v src="${src}" ${extra} autoplay loop style="width:640px;height:360px"></video>`;
 const pages = {
   '/watch/film': () => V('/long.webm'),
@@ -66,7 +68,7 @@ class Cdp {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'evk-prof-'));
   const start = async (extra) => {
     const proc = spawn(process.env.EVENKEEL_BROWSER || 'chromium', ['--headless=new', `--user-data-dir=${profile}`, `--load-extension=${EXT}`,
-      '--disable-features=DisableLoadExtensionCommandLineSwitch', '--no-first-run', '--disable-audio-output', '--remote-debugging-port=0', `--allowlisted-extension-id=${ID}`, '--window-size=1280,860', ...extra, 'about:blank'], { stdio: 'ignore' });
+      '--disable-features=DisableLoadExtensionCommandLineSwitch', '--no-first-run', '--disable-audio-output', '--remote-debugging-port=0', `--allowlisted-extension-id=${ID}`, '--window-size=1280,860', ...FLAGS, ...extra, 'about:blank'], { stdio: 'ignore' });
     const portFile = path.join(profile, 'DevToolsActivePort');
     for (let i = 0; i < 60 && !fs.existsSync(portFile); i++) await sleep(200);
     await sleep(300);

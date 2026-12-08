@@ -1,0 +1,67 @@
+# Runs every check on each push and pull request:
+#   1. the core checks in plain Node (spotter, leveller, voice model),
+#   2. the end-to-end browser checks against freshly made test videos.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: Core checks (Node)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # alsa-utils ships short recorded voice clips that levels.js uses as real speech.
+      - name: Install recorded speech samples
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends alsa-utils
+      - run: node tests/spot.js
+      - run: node tests/levels.js
+      - run: node tests/voice.js
+
+  browser:
+    name: Browser checks (Chrome for Testing)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
+      # Branded Chrome ignores --load-extension; Chrome for Testing still honours it.
+      - name: Install Chrome for Testing
+        run: |
+          out=$(npx -y @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/browsers")
+          echo "$out"
+          echo "EVENKEEL_BROWSER=$(echo "$out" | tail -1 | cut -d' ' -f2-)" >> "$GITHUB_ENV"
+      - name: Make test videos
+        run: node tests/media.js "$RUNNER_TEMP/media"
+      - name: Run browser checks
+        # The Ubuntu 24.04 runners block the user namespaces Chrome's sandbox needs.
+        env:
+          EVENKEEL_BROWSER_FLAGS: --no-sandbox
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          node tests/browser.js "$RUNNER_TEMP/media" "$RUNNER_TEMP/shots"
+      - name: Keep screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
