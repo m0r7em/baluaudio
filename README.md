@@ -49,23 +49,30 @@ Set `BALUAUDIO_BROWSER` to the path of a browser binary if none is found.
 
 ## Tests
 
-The tests run in Node.js 20 or newer and need no npm dependencies
-(`test:build` also needs `python3`):
+The tests run in Node.js 20 or newer and need no npm dependencies. `test:levels`,
+`test:voice` and `test:media` read the reference recording with `ffmpeg`, and
+`test:build` also needs `python3`:
 
 ```sh
 npm test               # runs all four below
 npm run test:spot      # which videos count as movies or shows
-npm run test:levels    # levelling on synthetic and recorded sound (-v for a trace)
+npm run test:levels    # levelling on the reference recording, recorded speech and test signals (-v for a trace)
 npm run test:voice     # the voice model: switching, fallback, levels
 npm run test:build     # the store zip is reproducible, has no "key", holds every file
 ```
+
+The reference recording is `extension/media/reference.ogg`, the first four minutes of
+*Tears of Steel*. `extension/media/reference.marks.json` says where its quiet talk,
+normal talk, blasts and music are, and the checks hold the leveller to those marks.
+Set `BALUAUDIO_REFERENCE` to run them on another recording; its marks go next to it
+as `<name>.marks.json`. The Try it page plays the same recording.
 
 `tests/levels.js` also uses the ALSA sample recordings in `/usr/share/sounds/alsa`
 when the machine has them, and skips that part otherwise.
 
 The end-to-end check loads the extension into a headless Chromium and plays test
 pages to it. Make the test videos first (needs `ffmpeg` with libvpx, libopus and
-libx264), then run the check on that folder, optionally with a folder for screenshots:
+libx264). Their sound is cut from the reference recording. Then run the check on that folder, optionally with a folder for screenshots:
 
 ```sh
 npm run test:media                      # writes media/long.webm, short.webm, mse.mp4
@@ -89,7 +96,9 @@ extension/
   background/service.js   badge, keyboard shortcut, tab capture via offscreen document
   content/watch.js        finds videos on the page and hooks them up
   core/                   leveller, voice model, spotter (movie/show detection),
-                          engine, settings, test scene, audio worklet
+                          engine, settings, audio worklet
+  media/                  reference recording for the Try it page and the tests
+                          (Tears of Steel, CC BY 3.0, see media/README.txt)
   model/                  Silero VAD weights (MIT, see model/LICENSE.txt)
   pages/                  popup, settings/home page, listener
   icons/
@@ -99,6 +108,10 @@ tests/                    Node tests, test video maker and the browser check
 ```
 
 ## Credits
+
+Reference recording: *Tears of Steel*, (CC) Blender Foundation |
+[mango.blender.org](https://mango.blender.org/), licensed under
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); shortened and re-encoded.
 
 Voice model: [Silero VAD](https://github.com/snakers4/silero-vad) by the Silero
 Team, MIT licence (see `extension/model/LICENSE.txt`).

@@ -1,0 +1,15 @@
+{
+  "about": "Where things happen in reference.ogg (the first 4 minutes 11 seconds of Tears of Steel). kind: talk = dialogue at a normal level, keep it about where it is; quiet = soft dialogue, lift it; loud = blast or loud passage, soften it; steady = music or ambience, leave it alone. Found from the levels, to be checked by ear.",
+  "marks": [
+    {"t": 9.6, "end": 17.0, "kind": "loud", "label": "Loud"},
+    {"t": 19.2, "end": 22.5, "kind": "steady", "label": "Quiet"},
+    {"t": 24.0, "end": 35.5, "kind": "talk", "label": "Talk"},
+    {"t": 38.0, "end": 45.5, "kind": "talk", "label": "Talk"},
+    {"t": 63.94, "end": 65.6, "kind": "loud", "label": "Blast"},
+    {"t": 71.5, "end": 84.0, "kind": "steady", "label": "Music"},
+    {"t": 109.06, "end": 110.6, "kind": "loud", "label": "Bang"},
+    {"t": 152.86, "end": 155.6, "kind": "loud", "label": "Loud"},
+    {"t": 160.0, "end": 165.5, "kind": "steady", "label": "Music"},
+    {"t": 232.0, "end": 249.0, "kind": "quiet", "label": "Quiet talk"}
+  ]
+}

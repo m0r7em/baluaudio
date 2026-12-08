@@ -268,6 +268,20 @@ function marks() {
     return s;
   }));
 }
+// The sample scene: the opening of "Tears of Steel" (CC BY, Blender Foundation), with its marks.
+async function reference() {
+  const [sound, about] = await Promise.all([
+    fetch('../media/reference.ogg').then((r) => r.arrayBuffer()),
+    fetch('../media/reference.marks.json').then((r) => r.json()),
+  ]);
+  const buf = await new OfflineAudioContext(2, 1, FS).decodeAudioData(sound);
+  const left = buf.getChannelData(0);
+  const right = buf.numberOfChannels > 1 ? buf.getChannelData(1) : left;
+  // Only what baluaudio changes gets a label: talk it lifts and sounds it softens.
+  const kind = { quiet: 'voice', loud: 'loud' };
+  const marks = about.marks.filter((m) => kind[m.kind]).map((m) => ({ t: m.t, label: m.label, kind: kind[m.kind] }));
+  return { left, right, rate: FS, seconds: buf.length / FS, marks };
+}
 async function open(file) {
   stop();
   $('clip').textContent = 'Reading…';
@@ -307,10 +321,14 @@ document.addEventListener('drop', (e) => {
     paintDeaf();
     if (sound) { used = Object.assign({}, s); work(); }
   });
-  const sc = globalThis.BaluaudioScene.buildScene(FS);
-  clip = { left: sc.left, right: sc.right, rate: FS, seconds: sc.seconds, marks: sc.marks };
-  marks();
   route();
+  try {
+    clip = await reference();
+  } catch (e) {
+    $('clip').textContent = 'The sample scene could not be read. Try your own clip instead.';
+    return;
+  }
+  marks();
   give();
   work();
 })();
