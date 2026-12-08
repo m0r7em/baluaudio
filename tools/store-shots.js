@@ -100,7 +100,7 @@ class Cdp {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result.value;
   };
-  const until = async (s, code, ms = 15000) => { const end = Date.now() + ms; while (!(await run(s, code).catch(() => false))) { if (Date.now() > end) throw new Error(`timed out: ${code}`); await sleep(150); } };
+  const until = async (s, code, ms = 90000) => { const end = Date.now() + ms; while (!(await run(s, code).catch(() => false))) { if (Date.now() > end) throw new Error(`timed out: ${code}`); await sleep(150); } };
   // JPEG would lose the crisp text; PNG straight from the compositor has no alpha on an opaque page.
   const grab = async (s, clip) => (await cdp.send('Page.captureScreenshot', { format: 'png', ...(clip ? { clip: { ...clip, scale: 1 } } : {}) }, s)).data;
   const save = (name, data) => { fs.writeFileSync(path.join(OUT, name), Buffer.from(data, 'base64')); console.log(path.join(OUT, name)); };
@@ -136,7 +136,7 @@ class Cdp {
 
   // 2. Try it: play the sample scene for a while, then pause so the wave and the numbers are filled in.
   const tryIt = await open(home('try'));
-  await until(tryIt.s, 'document.documentElement.dataset.ready === "1" && !document.getElementById("play").disabled');
+  await until(tryIt.s, 'document.documentElement.dataset.ready === "1" && !document.getElementById("play").disabled'); // the reference film takes ~10 s to analyse
   await run(tryIt.s, 'document.getElementById("play").click()');
   await sleep(14000);
   await run(tryIt.s, 'document.getElementById("play").click()');
