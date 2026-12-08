@@ -10,3 +10,6 @@ __pycache__/
 
 # Store zips from build.py
 /dist/
+
+# Test videos from tests/media.js
+/media/

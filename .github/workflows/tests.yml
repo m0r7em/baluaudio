@@ -1,6 +1,7 @@
 # Runs every check on each push and pull request:
 #   1. the core checks in plain Node (spotter, leveller, voice model, store zip),
-#   2. the end-to-end browser checks against freshly made test videos.
+#   2. the end-to-end browser checks, in parallel shards, against generated test videos.
+# Speech samples, test videos and Chrome for Testing are cached between runs.
 name: Tests
 
 on:
@@ -28,41 +29,93 @@ jobs:
         with:
           node-version: 22
       # alsa-utils ships short recorded voice clips that levels.js uses as real speech.
+      # Only those few WAV files are cached, so apt runs just once.
+      - name: Restore recorded speech samples
+        id: speech
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/alsa-sounds
+          key: alsa-sounds-ubuntu-24.04-v1
       - name: Install recorded speech samples
-        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends alsa-utils
+        if: steps.speech.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends alsa-utils
+          mkdir -p ~/.cache/alsa-sounds && cp /usr/share/sounds/alsa/*.wav ~/.cache/alsa-sounds/
+      - name: Put speech samples in place
+        if: steps.speech.outputs.cache-hit == 'true'
+        run: sudo mkdir -p /usr/share/sounds/alsa && sudo cp ~/.cache/alsa-sounds/*.wav /usr/share/sounds/alsa/
       - run: node tests/spot.js
       - run: node tests/levels.js
       - run: node tests/voice.js
       - run: node tests/build.js
 
   browser:
-    name: Browser checks (Chrome for Testing)
+    # The browser checks are mostly fixed waits, so they run in parallel shards
+    # (tests/browser.js picks its pages from ONLY).
+    name: Browser checks (${{ matrix.name }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: film
+            only: film
+            shots: true
+          - name: whole tab
+            only: foreign,short,taken,redirect
+          - name: players
+            only: strict,mse,framed,shadow,cors
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      # Test videos: rebuilt only when their recipe or sources change.
+      - name: Restore test videos
+        id: media
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/media
+          key: media-v1-${{ hashFiles('tests/media.js', 'tests/media/**', 'tests/**/*.wav', 'tests/**/*.flac', 'tests/**/*.ogg', 'tests/**/*.opus', 'tests/**/*.mp3', 'extension/core/scene.js') }}
       - name: Install ffmpeg
+        if: steps.media.outputs.cache-hit != 'true'
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg
-      # Branded Chrome ignores --load-extension; Chrome for Testing still honours it.
+      - name: Make test videos
+        if: steps.media.outputs.cache-hit != 'true'
+        run: node tests/media.js "$RUNNER_TEMP/media"
+
+      # Chrome for Testing (branded Chrome ignores --load-extension). Cached per ISO week;
+      # the installer only downloads when stable has moved past the cached build.
+      - name: Week for the browser cache
+        id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Restore Chrome for Testing
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/chrome-for-testing
+            ~/.npm/_npx
+          key: cft-${{ runner.os }}-${{ steps.week.outputs.week }}
+          restore-keys: cft-${{ runner.os }}-
       - name: Install Chrome for Testing
         run: |
-          out=$(npx -y @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/browsers")
+          out=$(npx -y @puppeteer/browsers install chrome@stable --path ~/.cache/chrome-for-testing)
           echo "$out"
           echo "BALUAUDIO_BROWSER=$(echo "$out" | tail -1 | cut -d' ' -f2-)" >> "$GITHUB_ENV"
-      - name: Make test videos
-        run: node tests/media.js "$RUNNER_TEMP/media"
+
       - name: Run browser checks
-        # The Ubuntu 24.04 runners block the user namespaces Chrome's sandbox needs.
         env:
+          ONLY: ${{ matrix.only }}
+          # The Ubuntu 24.04 runners block the user namespaces Chrome's sandbox needs.
           BALUAUDIO_BROWSER_FLAGS: --no-sandbox
         run: |
-          mkdir -p "$RUNNER_TEMP/shots"
-          node tests/browser.js "$RUNNER_TEMP/media" "$RUNNER_TEMP/shots"
+          shots=""
+          if [ "${{ matrix.shots }}" = "true" ]; then shots="$RUNNER_TEMP/shots"; mkdir -p "$shots"; fi
+          node tests/browser.js "$RUNNER_TEMP/media" $shots
       - name: Keep screenshots
-        if: always()
+        if: always() && matrix.shots
         uses: actions/upload-artifact@v4
         with:
           name: shots

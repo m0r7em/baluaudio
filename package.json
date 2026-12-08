@@ -12,6 +12,7 @@
     "test:levels": "node tests/levels.js",
     "test:voice": "node tests/voice.js",
     "test:build": "node tests/build.js",
+    "test:media": "node tests/media.js media",
     "test:browser": "node tests/browser.js",
     "build": "python3 build.py"
   }
