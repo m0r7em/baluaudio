@@ -29,6 +29,7 @@ h2 { font-size: 18px; margin: 32px 0 10px; }
 .pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 #busy { color: var(--soft); }
 #clip { color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 280px; }
+.credit { color: var(--soft); font-size: 12px; margin: 8px 0 0; }
 .mix { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 30px; align-items: start; }
 .knobs { display: grid; gap: 18px; }
 .knobs .seg { background: var(--panel); }

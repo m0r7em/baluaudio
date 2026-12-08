@@ -69,3 +69,9 @@ Copy these into the "Privacy practices" tab.
 Because of the broad host access the first review is an in-depth one and usually takes longer
 (often several days). Narrowing to fixed sites would break unknown sites, home servers and the
 "every video" mode, so the texts above justify the access instead.
+
+## Third-party content in the zip
+
+- `media/reference.ogg`: sound from *Tears of Steel*, (CC) Blender Foundation | mango.blender.org,
+  CC BY 3.0. The Try it page credits it under the player; `media/README.txt` says what was changed.
+- `model/silero_vad_16k.safetensors`: Silero VAD, MIT (`model/LICENSE.txt`).

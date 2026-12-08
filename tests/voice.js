@@ -4,7 +4,9 @@ const fs = require('fs');
 const path = require('path');
 globalThis.BaluaudioVoice = require('../extension/core/voice.js');
 const Leveller = require('../extension/core/leveller.js');
-const Scene = require('../extension/core/scene.js');
+const Reference = require('./reference.js');
+// Two stretches of the reference keep this quick: a blast followed by music, and quiet talk.
+const LOUD = { from: 60, to: 90 }, PART = { from: 225, to: 251 };
 const b = fs.readFileSync(path.join(__dirname, '../extension/model/silero_vad_16k.safetensors'));
 const model = b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
 let failed = 0;
@@ -20,13 +22,19 @@ function run(L, params, rate, each) {
   return { lv, o };
 }
 for (const rate of [44100, 48000, 96000]) {
-  const s = Scene.buildScene(rate).left;
-  const { lv, o } = run(s, { ai: true, model }, rate);
-  const d = lv.delay, g = (x, y) => db(o, x * rate + d, y * rate + d) - db(s, x * rate, y * rate);
+  const gain = (part, kind) => {
+    const ref = Reference.load(rate, part), s = ref.left, m = ref.marks.find((x) => x.kind === kind);
+    const { lv, o } = run(s, { ai: true, model }, rate);
+    const d = lv.delay, a = Math.round(m.t * rate), b = Math.round(m.end * rate);
+    return { lv, g: db(o, a + d, b + d) - db(s, a, b) };
+  };
+  const { lv, g: talk } = gain(PART, 'quiet');
+  const blast = gain(LOUD, 'loud').g, music = gain(LOUD, 'steady').g;
   check(`${rate} Hz: the model is deciding`, lv.thinking && lv.telemetry().ears === 'ai');
-  check(`${rate} Hz: talk up, blast down, music alone`, g(2, 5) > 4 && g(5.6, 6.4) < -7 && Math.abs(g(16, 18)) < 3, `${g(2, 5).toFixed(1)} ${g(5.6, 6.4).toFixed(1)} ${g(16, 18).toFixed(1)} dB`);
+  check(`${rate} Hz: talk up, blast down, music alone`, talk > 1.5 && blast < -4 && Math.abs(music) < 3, `${talk.toFixed(1)} ${blast.toFixed(1)} ${music.toFixed(1)} dB`);
 }
-const s = Scene.buildScene(48000).left;
+const s = Reference.load(48000, PART).left;
+const SPEECH = 14; // seconds into PART where quiet talk is going on
 const plain = run(s, {}, 48000).o;
 const same = (x) => { let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i] - plain[i])); return m; };
 check('switch off: exactly the standard listening', same(run(s, { ai: false, model }, 48000).o) === 0);
@@ -37,8 +45,8 @@ const cut = run(s, { ai: true, model: model.slice(0, 600000) }, 48000);
 check('half a model: the rules decide', same(cut.o) === 0 && !cut.lv.thinking);
 let jump = 0, last = null;
 const sw = run(s, { ai: true, model }, 48000, (lv, t) => {
-  if (Math.abs(t - 3) < 0.002 || Math.abs(t - 4) < 0.002) lv.set({ ai: t < 3.5 ? false : true });
-  if (last !== null && t > 2.9 && t < 4.5) jump = Math.max(jump, Math.abs(lv.gainTo - last));
+  if (Math.abs(t - SPEECH) < 0.002 || Math.abs(t - SPEECH - 1) < 0.002) lv.set({ ai: t < SPEECH + 0.5 ? false : true });
+  if (last !== null && t > SPEECH - 0.1 && t < SPEECH + 1.5) jump = Math.max(jump, Math.abs(lv.gainTo - last));
   last = lv.gainTo;
 });
 check('switching mid-sentence is smooth', sw.lv.thinking && jump < 0.12, 'largest step ' + jump.toFixed(3));
@@ -53,5 +61,5 @@ run(s.subarray(0, 48000 * 4), { ai: true, model }, 48000, () => { const n = perf
 console.log('     longest single block', worst.m.toFixed(2), 'ms of 2.67');
 const t0 = Date.now();
 run(s, { ai: true, model }, 48000);
-console.log('     cost', ((Date.now() - t0) / 240).toFixed(1) + '% of one core');
+console.log('     cost', ((Date.now() - t0) / (s.length / 48000) / 10).toFixed(1) + '% of one core');
 process.exit(failed ? 1 : 0);

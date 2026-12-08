@@ -13,6 +13,7 @@ const SHOTS = process.argv[3];
 const EXT = path.resolve(__dirname, '../extension');
 const key = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'))).key;
 const ID = [...crypto.createHash('sha256').update(Buffer.from(key, 'base64')).digest('hex').slice(0, 32)].map((c) => String.fromCharCode(97 + parseInt(c, 16))).join('');
+const { CLIP } = require('./reference.js');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0;
 const check = (name, ok, info = '') => { if (!ok) failed++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}  ${info}`); };
@@ -125,12 +126,12 @@ class Cdp {
     check('loudest moment is quieter', loudOut < loudIn - 6, `${loudIn.toFixed(1)} -> ${loudOut.toFixed(1)} dB`);
     check('counts what it did', d[d.length - 1].stats.loud >= 2 && d[d.length - 1].stats.voice >= 1, JSON.stringify(d[d.length - 1].stats));
     // the player's own volume must not fool it
-    await run(pg.s, 'v.volume = 0.1; v.currentTime = 24.2');
-    await sleep(9000);
+    // From the start of a loop of the clip: quiet talk, then the blast (see CLIP in reference.js).
+    await run(pg.s, `v.volume = 0.1; v.currentTime = ${CLIP.seconds}`);
     let got = await run(ps, 'best().data');
     let mx = 0, up = 0;
-    await run(pg.s, 'v.currentTime = 48');
-    for (let i = 0; i < 60; i++) { await sleep(130); got = await run(ps, 'best().data'); mx = Math.max(mx, got.duck); up = Math.max(up, got.boost); }
+    const until = Date.now() + (CLIP.blast + 3) * 1000;
+    while (Date.now() < until) { await sleep(130); got = await run(ps, 'best().data'); mx = Math.max(mx, got.duck); up = Math.max(up, got.boost); }
     check('same at low player volume', mx > 8 && up > 5, `lift ${up.toFixed(1)}, soften ${mx.toFixed(1)} dB`);
     await run(pg.s, 'v.volume = 1');
     const badgeText = await run(ctl.s, `chrome.action.getBadgeText({ tabId: ${tab} })`);
@@ -203,6 +204,10 @@ class Cdp {
       for (const tab of ['where', 'fine', 'add']) { await run(home.s, `location.hash = '#${tab}'`); await sleep(200); await shot(home.s, `${n}-${tab}`); }
     }
     await run(home.s, `location.hash = '#try'`);
+    // The page works through the whole scene before it lets you play it.
+    const t0 = Date.now();
+    while (Date.now() - t0 < 60000 && (await run(home.s, `$('play').disabled`))) await sleep(250);
+    console.log(`     Try it ready after ${((Date.now() - t0) / 1000).toFixed(1)} s more`);
     await run(home.s, `$('play').click()`);
     await sleep(2500);
     check('Try it plays', (await run(home.s, 'now()')) > 1, (await run(home.s, 'now()')).toFixed(1) + ' s');
