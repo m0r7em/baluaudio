@@ -65,7 +65,7 @@ class Cdp {
   await new Promise((r) => server.listen(PORT, r));
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'evk-prof-'));
   const start = async (extra) => {
-    const proc = spawn(process.env.EVENKEEL_BROWSER || 'chromium', ['--headless=new', `--user-data-dir=${profile}`, `--load-extension=${EXT}`,
+    const proc = spawn(process.env.BALUAUDIO_BROWSER || 'chromium', ['--headless=new', `--user-data-dir=${profile}`, `--load-extension=${EXT}`,
       '--disable-features=DisableLoadExtensionCommandLineSwitch', '--no-first-run', '--disable-audio-output', '--remote-debugging-port=0', `--allowlisted-extension-id=${ID}`, '--window-size=1280,860', ...extra, 'about:blank'], { stdio: 'ignore' });
     const portFile = path.join(profile, 'DevToolsActivePort');
     for (let i = 0; i < 60 && !fs.existsSync(portFile); i++) await sleep(200);

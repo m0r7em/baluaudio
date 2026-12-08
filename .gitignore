@@ -7,3 +7,6 @@ __pycache__/
 
 # Pictures taken by the launcher and browser checks
 /shots/
+
+# Store zips from build.py
+/dist/
