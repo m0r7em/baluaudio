@@ -1,5 +1,5 @@
 'use strict';
-const S = globalThis.EvenkeelSettings;
+const S = globalThis.BaluaudioSettings;
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const FS = 48000;
@@ -307,7 +307,7 @@ document.addEventListener('drop', (e) => {
     paintDeaf();
     if (sound) { used = Object.assign({}, s); work(); }
   });
-  const sc = globalThis.EvenkeelScene.buildScene(FS);
+  const sc = globalThis.BaluaudioScene.buildScene(FS);
   clip = { left: sc.left, right: sc.right, rate: FS, seconds: sc.seconds, marks: sc.marks };
   marks();
   route();

@@ -1,8 +1,8 @@
 'use strict';
-const S = globalThis.EvenkeelSettings;
+const S = globalThis.BaluaudioSettings;
 const $ = (id) => document.getElementById(id);
 let settings, tabId, host = '';
-const scope = new globalThis.EvenkeelScope($('scope'));
+const scope = new globalThis.BaluaudioScope($('scope'));
 const frames = new Map();
 let whole = false, wholeError = '', aiSince = Date.now();
 
@@ -39,11 +39,11 @@ $('rule').onclick = (e) => {
 };
 
 const PROBLEMS = {
-  click: 'Click once anywhere on the page. The browser needs that before Evenkeel may touch the sound.',
-  foreign: 'This player\'s sound comes from another site, so Evenkeel can\'t pick it up on its own. Listen to the whole tab instead.',
+  click: 'Click once anywhere on the page. The browser needs that before baluaudio may touch the sound.',
+  foreign: 'This player\'s sound comes from another site, so baluaudio can\'t pick it up on its own. Listen to the whole tab instead.',
   taken: 'This player already runs its sound through its own effects. Listen to the whole tab instead.',
-  silent: 'No sound has reached Evenkeel from this player. If the movie is silent, reload the page, then listen to the whole tab.',
-  deaf: 'This player kept its sound to itself last time, so Evenkeel leaves it alone. Listen to the whole tab instead.',
+  silent: 'No sound has reached baluaudio from this player. If the movie is silent, reload the page, then listen to the whole tab.',
+  deaf: 'This player kept its sound to itself last time, so baluaudio leaves it alone. Listen to the whole tab instead.',
 };
 
 function best() {

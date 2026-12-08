@@ -3,7 +3,7 @@
 ## Build the upload
 
 ```sh
-python3 build.py          # -> dist/evenkeel-<version>.zip, prints its SHA-256
+python3 build.py          # -> dist/baluaudio-<version>.zip, prints its SHA-256
 node tests/build.js       # checks the zip is reproducible and store-ready
 ```
 
@@ -20,12 +20,12 @@ Copy these into the "Privacy practices" tab.
 
 **Single purpose**
 
-> Evenkeel evens out the sound of movies and TV shows in the browser: it softens sudden loud
+> baluaudio evens out the sound of movies and TV shows in the browser: it softens sudden loud
 > scenes and lifts dialogue, on the streaming site the user is watching.
 
 **Host permissions and content script on `http://*/*`, `https://*/*` (with `all_frames`)**
 
-> Evenkeel has to reach the video element wherever a movie or show plays, to route its sound
+> baluaudio has to reach the video element wherever a movie or show plays, to route its sound
 > through the local leveller. That is not a fixed list of sites: it covers 40+ streaming services,
 > broadcaster libraries (ARD, ZDF, ORF, BBC iPlayer, ...), self-hosted media servers on the user's own
 > address (Jellyfin, Plex, Emby on e.g. 192.168.x.x), and any site where the user turns on
@@ -42,7 +42,7 @@ Copy these into the "Privacy practices" tab.
 **tabCapture**
 
 > For players that won't hand their sound to a page script, the user can choose "whole tab" in the
-> popup; Evenkeel then captures that tab's audio, evens it out locally and plays it back.
+> popup; baluaudio then captures that tab's audio, evens it out locally and plays it back.
 
 **offscreen**
 

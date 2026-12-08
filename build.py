@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Packs extension/ into the zip that is uploaded to the Chrome Web Store.
 
-    python build.py                 write dist/evenkeel-<version>.zip and print its SHA-256
+    python build.py                 write dist/baluaudio-<version>.zip and print its SHA-256
     python build.py --out FILE.zip  write it somewhere else
 
 The zip is reproducible: the same sources give the same bytes on every run and machine
@@ -115,9 +115,9 @@ def build(out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", type=Path, help="where to write the zip (default: dist/evenkeel-<version>.zip)")
+    ap.add_argument("--out", type=Path, help="where to write the zip (default: dist/baluaudio-<version>.zip)")
     args = ap.parse_args()
-    out = args.out or HERE / "dist" / f"evenkeel-{store_manifest()[0]['version']}.zip"
+    out = args.out or HERE / "dist" / f"baluaudio-{store_manifest()[0]['version']}.zip"
     version, count, digest = build(out.resolve())
     print(f"{out}  version {version}, {count} files\nsha256 {digest}")
 

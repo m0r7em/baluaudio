@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Evenkeel",
+  "name": "baluaudio",
   "version": "1.1.0",
   "description": "Softens explosions and lifts conversations while you stream movies and TV shows.",
   "minimum_chrome_version": "119",
@@ -11,7 +11,7 @@
     "128": "icons/128.png"
   },
   "action": {
-    "default_title": "Evenkeel",
+    "default_title": "baluaudio",
     "default_popup": "pages/popup.html",
     "default_icon": {
       "16": "icons/16.png",
@@ -70,7 +70,7 @@
       "suggested_key": {
         "default": "Alt+Shift+E"
       },
-      "description": "Turn Evenkeel on or off"
+      "description": "Turn baluaudio on or off"
     }
   },
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArScPST4BRun1xqZzeq7y90gdKF2Dc2s0fu8EE3bEWvn2FtyqDIU6XV1DnIUaJDuGVrVQEuCBcIdVJfv6YTvZf+cf+OLffVBFFCmy4h5BWC4yePFJqWaPYsnp8O0rsjby3w6q0v7FNcjH/VjR1s3p1bC70PK+1xYVd3wJulkmmJk9VMvC4zS0ehHBMnYODz9AliKEoST1S7oMjTnrO75E8xDuHsEL7NAc/z6po1+WADtJzwQzax4EJU694qZxyxYYD2jEBEbPY5DrxWbTdlygx6OF8Ks4G2xidv6f070Y1tymSu6t9R2bSxGXsHOXCyUf+bvDXNbKdjxrxJFqBSyD4wIDAQAB"

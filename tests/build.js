@@ -8,7 +8,7 @@ const os = require('os');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'evenkeel-build-'));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'baluaudio-build-'));
 let failed = 0;
 const check = (name, ok) => { if (!ok) failed++; console.log(ok ? 'ok  ' : 'FAIL', name); };
 

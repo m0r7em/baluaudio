@@ -164,6 +164,6 @@
     return { left: L, right: R, seconds, marks: MARKS };
   }
 
-  root.EvenkeelScene = { buildScene, murmur, boom, pad, MARKS };
-  if (typeof module !== 'undefined' && module.exports) module.exports = root.EvenkeelScene;
+  root.BaluaudioScene = { buildScene, murmur, boom, pad, MARKS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.BaluaudioScene;
 })(typeof globalThis !== 'undefined' ? globalThis : self);

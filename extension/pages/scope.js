@@ -39,5 +39,5 @@
       if (!this.rows.length) { g.fillStyle = '#2b3543'; g.fillRect(0, mid - 1, w, 2); }
     }
   }
-  root.EvenkeelScope = Scope;
+  root.BaluaudioScope = Scope;
 })(globalThis);
