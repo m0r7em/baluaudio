@@ -1,10 +1,12 @@
 # Runs every check on each push and pull request:
-#   1. the core checks in plain Node (spotter, leveller, voice model),
+#   1. the core checks in plain Node (spotter, leveller, voice model, store zip),
 #   2. the end-to-end browser checks against freshly made test videos.
 name: Tests
 
 on:
+  # Branches get their run through the pull request, so pushes only run on main.
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -31,6 +33,7 @@ jobs:
       - run: node tests/spot.js
       - run: node tests/levels.js
       - run: node tests/voice.js
+      - run: node tests/build.js
 
   browser:
     name: Browser checks (Chrome for Testing)

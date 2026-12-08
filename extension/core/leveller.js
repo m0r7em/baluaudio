@@ -1,4 +1,4 @@
-// Evenkeel's listening core: no browser APIs, so it runs in the audio worklet, in the
+// baluaudio's listening core: no browser APIs, so it runs in the audio worklet, in the
 // script-processor fallback and in Node tests alike.
 //
 // Sound is delayed by a short look-ahead. While it waits, each ~5 ms hop is measured and
@@ -147,7 +147,7 @@
     // model: the model file's bytes, or anything that answers like core/voice.js.
     hearWith(model) {
       try {
-        this.ears = model.push ? model : new root.EvenkeelVoice(model, this.fs);
+        this.ears = model.push ? model : new root.BaluaudioVoice(model, this.fs);
         this.earsError = '';
       } catch (e) {
         this.ears = null;
@@ -512,6 +512,6 @@
   }
 
   Leveller.DEFAULTS = DEFAULTS;
-  root.EvenkeelLeveller = Leveller;
+  root.BaluaudioLeveller = Leveller;
   if (typeof module !== 'undefined' && module.exports) module.exports = Leveller;
 })(typeof globalThis !== 'undefined' ? globalThis : self);

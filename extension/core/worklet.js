@@ -1,10 +1,10 @@
 import './voice.js';
 import './leveller.js';
 
-class EvenkeelProcessor extends AudioWorkletProcessor {
+class BaluaudioProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
-    this.core = new globalThis.EvenkeelLeveller(sampleRate, options.processorOptions || {});
+    this.core = new globalThis.BaluaudioLeveller(sampleRate, options.processorOptions || {});
     this.port.onmessage = (e) => {
       if (e.data === 'stop') this.done = true;
       else this.core.set(e.data);
@@ -28,4 +28,4 @@ class EvenkeelProcessor extends AudioWorkletProcessor {
     return !this.done;
   }
 }
-registerProcessor('evenkeel', EvenkeelProcessor);
+registerProcessor('baluaudio', BaluaudioProcessor);

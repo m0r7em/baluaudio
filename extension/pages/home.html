@@ -2,21 +2,21 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Evenkeel</title>
+<title>baluaudio</title>
 <link rel="icon" href="../icons/32.png">
 <link rel="stylesheet" href="look.css">
 <link rel="stylesheet" href="home.css">
 <header>
-  <span class="mark"><img src="../icons/48.png" alt="">Evenkeel</span>
+  <span class="mark"><img src="../icons/48.png" alt="">baluaudio</span>
   <nav id="tabs" aria-label="Sections">
     <a href="#try">Try it</a><a href="#where">Where it works</a><a href="#fine">Fine tuning</a><a href="#add" id="addTab" hidden>Add to your browser</a>
   </nav>
-  <label class="power"><span id="powerText"></span><input id="power" class="switch" type="checkbox" role="switch" aria-label="Evenkeel on or off"></label>
+  <label class="power"><span id="powerText"></span><input id="power" class="switch" type="checkbox" role="switch" aria-label="baluaudio on or off"></label>
 </header>
 <main>
   <section data-tab="try">
     <h1>Hear every word without waking anyone</h1>
-    <p class="lead">Evenkeel listens while you stream, turns bangs down just before they reach you and brings conversations forward. Play this scene and switch between the two.</p>
+    <p class="lead">baluaudio listens while you stream, turns bangs down just before they reach you and brings conversations forward. Play this scene and switch between the two.</p>
     <div id="stage">
       <div class="lane" id="marks"></div>
       <canvas id="wave" tabindex="0" role="slider" aria-label="Position in the scene" aria-valuemin="0"></canvas>
@@ -25,7 +25,7 @@
     <div class="controls">
       <button id="play" class="btn main" disabled>Play scene</button>
       <div class="seg" id="ab" role="group" aria-label="Which sound">
-        <button data-v="b" aria-pressed="true">With Evenkeel</button><button data-v="a" aria-pressed="false">As streamed</button>
+        <button data-v="b" aria-pressed="true">With baluaudio</button><button data-v="a" aria-pressed="false">As streamed</button>
       </div>
       <label class="btn pick">Use your own clip<input id="file" type="file" accept="audio/*,video/*"></label>
       <span id="clip"></span><span id="busy" role="status"></span>
@@ -39,7 +39,7 @@
       </div>
       <dl id="facts">
         <div><dt>Gap between talk and bang, as streamed</dt><dd id="gapA">–</dd></div>
-        <div><dt>Gap with Evenkeel</dt><dd id="gapB">–</dd></div>
+        <div><dt>Gap with baluaudio</dt><dd id="gapB">–</dd></div>
         <div><dt>Talk lifted by up to</dt><dd id="upMax" class="v">–</dd></div>
         <div><dt>Bangs softened by up to</dt><dd id="downMax" class="l">–</dd></div>
       </dl>
@@ -51,38 +51,38 @@
     <div class="rows">
       <div class="row"><div><b>Which videos</b><p>Movies and shows are told apart by the site, the length and the title. Clips, trailers, calls and music are skipped.</p></div>
         <div class="seg" id="where"><button data-w="films">Movies and shows</button><button data-w="all">Every video</button></div></div>
-      <div class="row"><div><b>Shortest show</b><p>On sites Evenkeel doesn't know, shorter videos are left alone.</p></div>
+      <div class="row"><div><b>Shortest show</b><p>On sites baluaudio doesn't know, shorter videos are left alone.</p></div>
         <select id="minMinutes" aria-label="Shortest show"><option value="10">10 minutes</option><option value="18">18 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option></select></div>
-      <div class="row"><div><b>Note on the video</b><p>Says so briefly when Evenkeel starts listening.</p></div><input id="hints" class="switch" type="checkbox" role="switch" aria-label="Note on the video"></div>
+      <div class="row"><div><b>Note on the video</b><p>Says so briefly when baluaudio starts listening.</p></div><input id="hints" class="switch" type="checkbox" role="switch" aria-label="Note on the video"></div>
     </div>
     <h2>Your own rules</h2>
     <form id="addSite"><input id="siteName" type="text" placeholder="example.com" aria-label="Site address" autocomplete="off"><select id="siteRule" aria-label="Rule"><option value="always">Always</option><option value="never">Never</option></select><button class="btn">Add site</button></form>
     <ul id="sites"></ul>
     <p id="noSites">No rules yet. You can also set one from the toolbar button while a site is open.</p>
-    <div id="deafBox" hidden><h2>Players that kept their sound to themselves</h2><p>Evenkeel leaves these alone. Take one off the list to try again.</p><ul id="deaf"></ul></div>
+    <div id="deafBox" hidden><h2>Players that kept their sound to themselves</h2><p>baluaudio leaves these alone. Take one off the list to try again.</p><ul id="deaf"></ul></div>
   </section>
 
   <section data-tab="fine" hidden>
     <h1>Fine tuning</h1>
     <div class="rows">
-      <div class="row"><div><b>AI listening</b><p>A small voice model, Silero VAD, decides when someone is talking. It runs only on this computer and no sound leaves it. Off, or if the model can't be used, Evenkeel's standard rules decide.</p></div><input id="ai2" class="switch" type="checkbox" role="switch" aria-label="AI listening"></div>
+      <div class="row"><div><b>AI listening</b><p>A small voice model, Silero VAD, decides when someone is talking. It runs only on this computer and no sound leaves it. Off, or if the model can't be used, baluaudio's standard rules decide.</p></div><input id="ai2" class="switch" type="checkbox" role="switch" aria-label="AI listening"></div>
       <div class="row"><div><b>Clearer voices</b><p>Adds a little brightness while someone is talking.</p></div><input id="clarity" class="switch" type="checkbox" role="switch" aria-label="Clearer voices"></div>
       <div class="row"><div><b>How loud conversation should sit</b><p>Voices quieter than this are brought up toward it.</p></div>
         <label class="slide wide"><b id="targetName"></b><output id="targetOut"></output><input id="target" type="range" min="-30" max="-16" aria-label="How loud conversation should sit"></label></div>
-      <div class="row"><div><b>Keyboard shortcut</b><p>Turns Evenkeel on or off from any page.</p></div><button class="btn" id="keys">Alt + Shift + E</button></div>
+      <div class="row"><div><b>Keyboard shortcut</b><p>Turns baluaudio on or off from any page.</p></div><button class="btn" id="keys">Alt + Shift + E</button></div>
       <div class="row"><div><b>Start over</b><p>Puts every setting back and forgets your rules.</p></div><button class="btn" id="reset">Reset settings</button></div>
     </div>
   </section>
 
   <section data-tab="add" hidden>
     <h1>Add it to your own browser</h1>
-    <p class="lead">This window is a preview with its own separate profile. Three steps put Evenkeel in the browser you watch with.</p>
+    <p class="lead">This window is a preview with its own separate profile. Three steps put baluaudio in the browser you watch with.</p>
     <ol>
       <li><b>Open the extensions page</b><p>In your own Chromium, type <code>chrome://extensions</code> in the address bar.</p></li>
       <li><b>Turn on Developer mode</b><p>The switch sits at the top right of that page.</p></li>
       <li><b>Choose Load unpacked and pick this folder</b><p class="folder"><code id="folder"></code><button class="btn" id="copy">Copy folder</button></p></li>
     </ol>
-    <p class="lead">Then pin Evenkeel from the puzzle-piece menu and reload any movie that's already open. Keep the folder where it is, because the browser runs Evenkeel from there.</p>
+    <p class="lead">Then pin baluaudio from the puzzle-piece menu and reload any movie that's already open. Keep the folder where it is, because the browser runs baluaudio from there.</p>
   </section>
 </main>
 <script src="../core/scene.js"></script>

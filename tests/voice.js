@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-globalThis.EvenkeelVoice = require('../extension/core/voice.js');
+globalThis.BaluaudioVoice = require('../extension/core/voice.js');
 const Leveller = require('../extension/core/leveller.js');
 const Scene = require('../extension/core/scene.js');
 const b = fs.readFileSync(path.join(__dirname, '../extension/model/silero_vad_16k.safetensors'));
@@ -43,9 +43,9 @@ const sw = run(s, { ai: true, model }, 48000, (lv, t) => {
 });
 check('switching mid-sentence is smooth', sw.lv.thinking && jump < 0.12, 'largest step ' + jump.toFixed(3));
 let same2 = 0;
-const rec = new globalThis.EvenkeelVoice.Recorder(new globalThis.EvenkeelVoice(model, 48000));
+const rec = new globalThis.BaluaudioVoice.Recorder(new globalThis.BaluaudioVoice(model, 48000));
 const r1 = run(s, { ai: true, model: rec }, 48000).o;
-const r2 = run(s, { ai: true, model: new globalThis.EvenkeelVoice.Replay(rec.log) }, 48000).o;
+const r2 = run(s, { ai: true, model: new globalThis.BaluaudioVoice.Replay(rec.log) }, 48000).o;
 for (let i = 0; i < r1.length; i++) same2 = Math.max(same2, Math.abs(r1[i] - r2[i]));
 check('replaying the answers gives the same sound', same2 < 0.02, same2.toFixed(4));
 let worst = 0;

@@ -231,6 +231,6 @@
 
   VoiceModel.Recorder = Recorder;
   VoiceModel.Replay = Replay;
-  root.EvenkeelVoice = VoiceModel;
+  root.BaluaudioVoice = VoiceModel;
   if (typeof module !== 'undefined' && module.exports) module.exports = VoiceModel;
 })(typeof globalThis !== 'undefined' ? globalThis : self);

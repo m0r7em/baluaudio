@@ -1,7 +1,7 @@
 // Toolbar badge, the keyboard shortcut, and "whole tab" listening for players the page script
 // may not touch.
 importScripts('../core/settings.js');
-const S = globalThis.EvenkeelSettings;
+const S = globalThis.BaluaudioSettings;
 
 const BADGES = {
   idle: ['', '#3a4658'], on: ['on', '#3d7d74'], voice: ['▲', '#2f9c8c'], loud: ['▼', '#d9772b'],
