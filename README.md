@@ -64,14 +64,20 @@ npm run test:build     # the store zip is reproducible, has no "key", holds ever
 when the machine has them, and skips that part otherwise.
 
 The end-to-end check loads the extension into a headless Chromium and plays test
-pages to it. It needs a folder with two test videos, `long.webm` and `short.webm`
-(not part of the repository), and optionally a folder for screenshots:
+pages to it. Make the test videos first (needs `ffmpeg` with libvpx, libopus and
+libx264), then run the check on that folder, optionally with a folder for screenshots:
 
 ```sh
-npm run test:browser -- <media folder> [screenshot folder]
+npm run test:media                      # writes media/long.webm, short.webm, mse.mp4
+npm run test:browser -- media [shots]
 ```
 
 It starts `chromium` by default; set `BALUAUDIO_BROWSER` to use another binary.
+Extra browser switches go in `BALUAUDIO_BROWSER_FLAGS`, e.g. `--no-sandbox` where
+the sandbox cannot start (root, CI).
+
+GitHub Actions (`.github/workflows/tests.yml`) runs the core tests and the browser
+check on every pull request and on pushes to main.
 
 ## Layout
 
@@ -87,7 +93,7 @@ extension/
   icons/
 build.py                  store zip builder
 main.py                   preview launcher
-tests/                    Node tests and the browser check
+tests/                    Node tests, test video maker and the browser check
 ```
 
 ## Credits
