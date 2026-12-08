@@ -26,6 +26,15 @@ JavaScript. No sound leaves the computer.
 
 Requires Chrome 119 or newer (or another Chromium-based browser).
 
+## Build for the Chrome Web Store
+
+```sh
+npm run build          # python3 build.py: writes dist/baluaudio-<version>.zip and prints its SHA-256
+```
+
+The zip is reproducible (same sources, same bytes) and leaves out the manifest's
+`key`, which the store refuses. See [STORE.md](STORE.md) for the store listing notes.
+
 ## Preview window
 
 `main.py` opens a Chromium window of its own with the extension already loaded:
@@ -40,13 +49,15 @@ Set `BALUAUDIO_BROWSER` to the path of a browser binary if none is found.
 
 ## Tests
 
-The core tests run in Node.js 20 or newer and need no dependencies:
+The tests run in Node.js 20 or newer and need no npm dependencies
+(`test:build` also needs `python3`):
 
 ```sh
-npm test               # runs all three below
+npm test               # runs all four below
 npm run test:spot      # which videos count as movies or shows
 npm run test:levels    # levelling on synthetic and recorded sound (-v for a trace)
 npm run test:voice     # the voice model: switching, fallback, levels
+npm run test:build     # the store zip is reproducible, has no "key", holds every file
 ```
 
 `tests/levels.js` also uses the ALSA sample recordings in `/usr/share/sounds/alsa`
@@ -74,6 +85,7 @@ extension/
   model/                  Silero VAD weights (MIT, see model/LICENSE.txt)
   pages/                  popup, settings/home page, listener
   icons/
+build.py                  store zip builder
 main.py                   preview launcher
 tests/                    Node tests and the browser check
 ```

@@ -7,10 +7,12 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "npm run test:spot && npm run test:levels && npm run test:voice",
+    "test": "npm run test:spot && npm run test:levels && npm run test:voice && npm run test:build",
     "test:spot": "node tests/spot.js",
     "test:levels": "node tests/levels.js",
     "test:voice": "node tests/voice.js",
-    "test:browser": "node tests/browser.js"
+    "test:build": "node tests/build.js",
+    "test:browser": "node tests/browser.js",
+    "build": "python3 build.py"
   }
 }
