@@ -1,6 +1,6 @@
-# Evenkeel
+# baluaudio
 
-Evenkeel is a Chrome extension (Manifest V3) that keeps movie and TV sound even:
+baluaudio is a Chrome extension (Manifest V3) that keeps movie and TV sound even:
 it softens explosions and other sudden loud scenes and lifts dialogue, so you no
 longer ride the volume knob while streaming.
 
