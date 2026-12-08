@@ -14,6 +14,17 @@ The key stays in the source manifest so `main.py` and `tests/browser.js` keep a 
 
 Before each release: raise `version` in `extension/manifest.json`, run the tests, build, note the SHA-256.
 
+## Screenshots
+
+```sh
+npm run test:media        # once: media/long.webm etc.
+BALUAUDIO_BROWSER=/path/to/chromium npm run shots   # -> store-shots/1-popup.png ... 4-fine-tuning.png
+```
+
+Four 1280 x 800 PNGs (no alpha), as the store asks: the popup over a playing episode on a neutral
+demo page (`videos.example`, mapped to localhost), Try it after playing the sample scene, Where it works
+with two example rules, and Fine tuning. Add `BALUAUDIO_BROWSER_FLAGS=--no-sandbox` as root.
+
 ## Dashboard texts
 
 Copy these into the "Privacy practices" tab.
