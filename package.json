@@ -14,6 +14,7 @@
     "test:build": "node tests/build.js",
     "test:media": "node tests/media.js media",
     "test:browser": "node tests/browser.js",
-    "build": "python3 build.py"
+    "build": "python3 build.py",
+    "shots": "node tools/store-shots.js media store-shots"
   }
 }

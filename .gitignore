@@ -13,3 +13,6 @@ __pycache__/
 
 # Test videos from tests/media.js
 /media/
+
+# Store screenshots from tools/store-shots.js
+/store-shots/
