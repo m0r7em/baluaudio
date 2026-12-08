@@ -3,13 +3,14 @@
 const { judge } = require('../extension/core/spotter.js');
 const base = { path: '/', title: '', protectedStream: false, width: 1280, height: 720, where: 'films', minMinutes: 18 };
 let failed = 0;
-const t = (want, name, f) => { const r = judge(Object.assign({}, base, f)); const ok = r.match === want; if (!ok) failed++; console.log(ok ? 'ok  ' : 'FAIL', name, '->', r.match, r.service || '', r.reason); };
+// kind: optional start of the reason, such as 'Movie', 'Show' or 'Live TV'
+const t = (want, name, f, kind) => { const r = judge(Object.assign({}, base, f)); const ok = r.match === want && (!kind || r.reason.startsWith(kind)); if (!ok) failed++; console.log(ok ? 'ok  ' : 'FAIL', name, '->', r.match, r.service || '', r.reason); };
 const m = (x) => x * 60;
 t(true, 'Netflix film', { host: 'www.netflix.com', path: '/watch/1', duration: m(118), protectedStream: true });
 t(true, 'Netflix 22-min episode', { host: 'www.netflix.com', path: '/watch/1', duration: m(22), protectedStream: true });
 t(false, 'Netflix trailer on the home page', { host: 'www.netflix.com', path: '/browse', duration: m(1.5), protectedStream: true });
 t(true, 'ZDF film', { host: 'www.zdf.de', path: '/filme/x', duration: m(88) });
-t(true, 'ARD live', { host: 'www.ardmediathek.de', path: '/live/x', duration: Infinity });
+t(true, 'ARD live', { host: 'www.ardmediathek.de', path: '/live/x', duration: Infinity }, 'Live TV');
 t(true, 'Prime on amazon.de', { host: 'www.amazon.de', path: '/gp/video/detail/x', duration: m(50), protectedStream: true });
 t(false, 'Amazon product clip', { host: 'www.amazon.de', path: '/dp/B00', duration: m(1) });
 t(true, 'unknown site, 2-hour film', { host: 'films.example', path: '/watch/x', duration: m(121) });
@@ -25,4 +26,27 @@ t(false, 'small corner preview', { host: 'films.example', path: '/', duration: m
 t(false, 'not known yet', { host: 'www.netflix.com', path: '/watch/1', duration: NaN });
 t(true, 'rule: always', { host: 'www.youtube.com', path: '/watch', duration: m(5), rule: 'always' });
 t(false, 'rule: never', { host: 'www.netflix.com', path: '/watch/1', duration: m(110), rule: 'never' });
+// Measured on the real sites, 2026-12-08 (duration as the browser reports it; YouTube without ads).
+const yt = { host: 'www.youtube.com', path: '/watch /watch' };
+t(true, 'ARD live, finite DVR window', { host: 'www.ardmediathek.de', path: '/live /live', title: 'Das Erste live - jetzt zum kostenlosen Livestream!', duration: 7206 }, 'Live TV');
+t(true, 'ARD Tatort', { host: 'www.ardmediathek.de', path: '/video/tatort/lucys-geburtstag/swr/x', title: 'Tatort - Lucys Geburtstag - hier anschauen', duration: 5333 }, 'Movie');
+t(false, 'ARD news statement, 11 min', { host: 'www.ardmediathek.de', path: '/video/tagesschau24/merz-reagiert/x', title: 'tagesschau24 - Kanzler Merz reagiert auf die Wahl', duration: 664 });
+t(false, 'ARD news interview, 8 min', { host: 'www.ardmediathek.de', path: '/video/tagesschau24/rechtliche-moeglichkeiten/x', title: 'tagesschau24 - Frank Bräutigam zu den rechtlichen Möglichkeiten', duration: 485 });
+t(false, 'ARD handball Re-Live, 80 min', { host: 'www.ardmediathek.de', path: '/video/sportschau-handball-em-2026/deutschland-gegen-serbien/x', title: 'Re-Live Handball-EM: Deutschland gegen Serbien', duration: 4818 });
+t(true, 'ZDF Skyfall', { host: 'www.zdf.de', path: '/play/filme/james-bond-007---skyfall-movie-100/x', title: 'ZDF', duration: 8240 }, 'Movie');
+t(true, 'ZDF SOKO Köln episode', { host: 'www.zdf.de', path: '/play/serien/soko-koeln-104/zerreissprobe-1-102', title: 'ZDF', duration: 2629 }, 'Show');
+t(false, 'ZDF documentary trailer', { host: 'www.zdf.de', path: '/play/dokus/terra-x/trailer-100', title: 'ZDF', duration: 58 });
+t(false, 'ZDF season teaser', { host: 'www.zdf.de', path: '/play/serien/soko-koeln-104/staffel-20-darum-gehts-100', title: 'ZDF', duration: 90 });
+t(true, 'arte film', { host: 'www.arte.tv', path: '/de/videos/127947-000-A/paris-wiedersehen/', title: 'Paris wiedersehen - Film in voller Länge | ARTE', duration: 5826 }, 'Movie');
+t(true, 'YouTube "Ganzer Film"', Object.assign({ title: 'Matilda (1996) Ganzer Film | Familienkomödie-Klassiker - YouTube', duration: 5472 }, yt), 'Movie');
+t(true, 'YouTube Season 1 Episode 1', Object.assign({ title: 'Top Boy | Season 1 Episode 1: Full Episode | Netflix - YouTube', duration: 2608 }, yt), 'Show');
+t(true, 'YouTube "Staffel 1/Folge 1"', Object.assign({ title: 'SIX (Staffel 1/Folge 1) – Ganze Folge der Action-Serie - YouTube', duration: 2473 }, yt), 'Show');
+t(true, 'YouTube "Ganze Folge", 21 min', Object.assign({ title: 'Aller Anfang ist schwer Teil 1 - Ganze Folge | Miraculous - YouTube', duration: 1247 }, yt), 'Show');
+t(true, 'YouTube "Ganze Doku", 44 min', Object.assign({ title: 'Hirschhausen und die Pflege | Ganze Doku | WDR - YouTube', duration: 2651 }, yt), 'Movie');
+t(false, 'YouTube Let\'s Play "Folge 1"', Object.assign({ title: 'GTA VI - Folge 1 / Jede Menge Aura (Let\'s Play) - YouTube', duration: 3180 }, yt));
+t(false, 'YouTube podcast "Folge 200"', Object.assign({ title: 'ES IST SO TIEFGRÜNDIG | Grits and Eggs Podcast FOLGE 200 - YouTube', duration: 5358 }, yt));
+t(false, 'YouTube podcast, 3 h', Object.assign({ title: 'TWO HUNNIT - Almost Friday Podcast EP #200 - YouTube', duration: 10664 }, yt));
+t(false, 'YouTube lofi live stream', Object.assign({ title: 'lofi hip hop radio - beats to relax/study to - YouTube', duration: 50390 }, yt));
+t(false, 'Disney+ muted background loop', { host: 'www.disneyplus.com', path: '/de-de/browse/page-x', title: 'Filme und Serien von Marvel | Disney+', duration: 7 });
+t(true, 'Netflix 12-min episode keeps working', { host: 'www.netflix.com', path: '/watch/1', duration: m(12), protectedStream: true });
 process.exit(failed ? 1 : 0);
