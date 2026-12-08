@@ -44,6 +44,9 @@ jobs:
       - name: Put speech samples in place
         if: steps.speech.outputs.cache-hit == 'true'
         run: sudo mkdir -p /usr/share/sounds/alsa && sudo cp ~/.cache/alsa-sounds/*.wav /usr/share/sounds/alsa/
+      # levels.js and voice.js read the reference recording with ffmpeg.
+      - name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg)
       - run: node tests/spot.js
       - run: node tests/levels.js
       - run: node tests/voice.js
@@ -78,7 +81,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/media
-          key: media-v1-${{ hashFiles('tests/media.js', 'tests/media/**', 'tests/**/*.wav', 'tests/**/*.flac', 'tests/**/*.ogg', 'tests/**/*.opus', 'tests/**/*.mp3', 'extension/core/scene.js') }}
+          key: media-v2-${{ hashFiles('tests/media.js', 'tests/reference.js', 'extension/media/**') }}
       - name: Install ffmpeg
         if: steps.media.outputs.cache-hit != 'true'
         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends ffmpeg

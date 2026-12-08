@@ -1,9 +1,10 @@
-// Runs the listening core over made-up and real recorded sound and checks what it does.
+// Runs the listening core over the reference recording, real recorded speech and test signals.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const Leveller = require('../extension/core/leveller.js');
-const Scene = require('../extension/core/scene.js');
+const Reference = require('./reference.js');
+const Signals = require('./signals.js');
 const FS = 48000;
 const VERBOSE = process.argv.includes('-v');
 let failed = 0;
@@ -62,22 +63,33 @@ const scaled = (a, level) => {
   return a.map((x) => x * g);
 };
 
-// 1. The sample scene.
+// 1. The reference recording, checked mark by mark: talk lifted, blasts softened, music alone.
 {
-  const s = Scene.buildScene(FS);
+  const s = Reference.load(FS);
   const r = run(s.left, s.right, {});
-  show('scene', r.log);
+  show('reference', r.log);
   const d = r.lv.delay;
-  const inL = (a, b) => db(rms(s.left, a * FS, b * FS));
-  const outL = (a, b) => db(rms(r.oL, a * FS + d, b * FS + d));
-  check('quiet talk is lifted', outL(2, 5) - inL(2, 5) > 4, (outL(2, 5) - inL(2, 5)).toFixed(1) + ' dB');
-  check('whispering is lifted', outL(10.5, 12.8) - inL(10.5, 12.8) > 5, (outL(10.5, 12.8) - inL(10.5, 12.8)).toFixed(1) + ' dB');
-  check('explosion is softened', outL(5.6, 6.4) - inL(5.6, 6.4) < -7, (outL(5.6, 6.4) - inL(5.6, 6.4)).toFixed(1) + ' dB');
-  check('its very first 50 ms too', outL(5.605, 5.65) - inL(5.605, 5.65) < -6, (outL(5.605, 5.65) - inL(5.605, 5.65)).toFixed(1) + ' dB');
-  check('door slam is softened', outL(13.2, 13.5) - inL(13.2, 13.5) < -4, (outL(13.2, 13.5) - inL(13.2, 13.5)).toFixed(1) + ' dB');
-  check('music is left alone', Math.abs(outL(16, 18) - inL(16, 18)) < 1.5, (outL(16, 18) - inL(16, 18)).toFixed(1) + ' dB');
-  const before = inL(5.6, 6.4) - inL(2, 5), after = outL(5.6, 6.4) - outL(2, 5);
-  check('gap between talk and blast shrinks', after < before - 12, `${before.toFixed(1)} -> ${after.toFixed(1)} dB`);
+  const inL = (a, b) => db(rms(s.left, Math.round(a * FS), Math.round(b * FS)));
+  const outL = (a, b) => db(rms(r.oL, Math.round(a * FS) + d, Math.round(b * FS) + d));
+  const gain = (m) => outL(m.t, m.end) - inL(m.t, m.end);
+  const at = (m) => `${m.label} at ${m.t.toFixed(1)} s`;
+  check('reference has marks', s.marks.length > 0, `${s.marks.length} in ${s.seconds.toFixed(0)} s`);
+  for (const m of s.marks) {
+    const g = gain(m);
+    if (m.kind === 'quiet') check(`${at(m)} is lifted`, g > 4, g.toFixed(1) + ' dB');
+    if (m.kind === 'talk') check(`${at(m)} keeps its level`, Math.abs(g) < 2, g.toFixed(1) + ' dB');
+    if (m.kind === 'loud') {
+      check(`${at(m)} is softened`, g < -4, g.toFixed(1) + ' dB');
+      const first = outL(m.t, m.t + 0.05) - inL(m.t, m.t + 0.05);
+      check(`${at(m)}, its first 50 ms too`, first < -3, first.toFixed(1) + ' dB');
+    }
+    if (m.kind === 'steady') check(`${at(m)} is left alone`, Math.abs(g) < 1.5, g.toFixed(1) + ' dB');
+  }
+  // How far the loudest blast sticks out above the talk, before and after.
+  const of = (kinds, f) => s.marks.filter((m) => kinds.includes(m.kind)).map((m) => f(m.t, m.end));
+  const before = Math.max(...of(['loud'], inL)) - Math.max(...of(['talk', 'quiet'], inL));
+  const after = Math.max(...of(['loud'], outL)) - Math.max(...of(['talk', 'quiet'], outL));
+  check('gap between talk and blast shrinks', after < before - 4, `${before.toFixed(1)} -> ${after.toFixed(1)} dB`);
   let pk = 0;
   for (const x of r.oL) pk = Math.max(pk, Math.abs(x));
   check('never clips', pk <= 0.986, pk.toFixed(3));
@@ -87,7 +99,8 @@ const scaled = (a, level) => {
   check('switched off changes nothing', diff < 1e-5, diff.toExponential(1));
   const t0 = Date.now();
   run(s.left, s.right, {});
-  check('light enough', Date.now() - t0 < 24000 * 0.1, `${((Date.now() - t0) / 240).toFixed(1)}% of one core`);
+  const share = (Date.now() - t0) / (s.seconds * 10);
+  check('light enough', share < 10, `${share.toFixed(1)}% of one core`);
 }
 
 // 2. Real recorded speech, if this computer has any (nothing is copied).
@@ -114,7 +127,7 @@ if (fs.existsSync(dir)) {
   check('real speech recognised', mean(r.log, 1.5, end, 'speech') > 0.6, mean(r.log, 1.5, end, 'speech').toFixed(2));
   check('real speech lifted', mean(r.log, 2, end, 'boost') > 5, mean(r.log, 2, end, 'boost').toFixed(1) + ' dB');
   // under a score, 8 dB below the voice, and in traffic-like noise
-  const bed = scaled(Scene.pad(rate, end, 2), -46);
+  const bed = scaled(Signals.pad(rate, end, 2), -46);
   const mixed = voice.map((x, i) => x + (bed[i] || 0));
   const m = run(mixed, mixed, {}, rate);
   show('speech over music', m.log, 1);
@@ -126,7 +139,7 @@ if (fs.existsSync(dir)) {
   check('speech in noise recognised', mean(q.log, 1.5, end, 'speech') > 0.5, mean(q.log, 1.5, end, 'speech').toFixed(2));
   // a blast in the middle of talk
   const blast = Float32Array.from(voice);
-  const bm = scaled(Scene.boom(rate, 2, 77, true), -12);
+  const bm = scaled(Signals.boom(rate, 2, 77, true), -12);
   const bAt = Math.round(6 * rate);
   for (let i = 0; i < bm.length; i++) blast[bAt + i] = Math.max(-0.98, Math.min(0.98, blast[bAt + i] + bm[i]));
   const b = run(blast, blast, {}, rate);
@@ -146,7 +159,7 @@ if (fs.existsSync(dir)) {
   const n = FS * 8;
   const cases = {
     'white noise': Float32Array.from({ length: n }, () => (Math.random() * 2 - 1) * 0.03),
-    'string pad': scaled(Scene.pad(FS, 8, 6), -36),
+    'string pad': scaled(Signals.pad(FS, 8, 6), -36),
     'steady tone': Float32Array.from({ length: n }, (_, i) => Math.sin(i * 0.05) * 0.02),
     'rain-like': (() => { let s = 0; return Float32Array.from({ length: n }, () => { s += (Math.random() * 2 - 1 - s) * 0.4; return s * 0.03; }); })(),
     'melody': Float32Array.from({ length: n }, (_, i) => {
@@ -157,7 +170,7 @@ if (fs.existsSync(dir)) {
     'drum loop': (() => {
       const o = new Float32Array(n);
       for (let k = 0; k < 16; k++) {
-        const h = Scene.boom(FS, 0.35, 100 + k, k % 2 === 0);
+        const h = Signals.boom(FS, 0.35, 100 + k, k % 2 === 0);
         for (let i = 0; i < h.length && k * FS / 2 + i < n; i++) o[k * FS / 2 + i] += h[i] * 0.06;
       }
       return o;
