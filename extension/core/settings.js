@@ -36,5 +36,5 @@
   // The site list with one host's rule changed; 'auto' takes it off the list.
   const ruled = (sites, host, rule) => Object.fromEntries(
     Object.entries(sites).filter(([h]) => h !== host).concat(rule === 'auto' ? [] : [[host, rule]]));
-  root.EvenkeelSettings = { ruled,DEFAULTS, PRESETS, load, save, watch, presetOf, engineParams, clean };
+  root.BaluaudioSettings = { ruled,DEFAULTS, PRESETS, load, save, watch, presetOf, engineParams, clean };
 })(globalThis);

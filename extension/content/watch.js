@@ -2,12 +2,12 @@
 // their sound through the listening core. Nothing about the page leaves the browser.
 (function () {
   'use strict';
-  if (globalThis.__evenkeel) return;
-  globalThis.__evenkeel = true;
+  if (globalThis.__baluaudio) return;
+  globalThis.__baluaudio = true;
 
-  const S = globalThis.EvenkeelSettings;
-  const { judge } = globalThis.EvenkeelSpotter;
-  const { prepare, build } = globalThis.EvenkeelEngine;
+  const S = globalThis.BaluaudioSettings;
+  const { judge } = globalThis.BaluaudioSpotter;
+  const { prepare, build } = globalThis.BaluaudioEngine;
   const frameKey = Math.random().toString(36).slice(2);
   const known = new Map();  // video -> record
   const panels = new Set(); // open popups
@@ -160,7 +160,7 @@
     if (!rec.heard && rec.blocked !== 'silent' && rec.playing && !v.muted && v.volume > 0 && !v.paused && d.silence > 12) {
       rec.blocked = 'silent';
       setDeaf(true);
-      toast(rec, 'Evenkeel hears nothing here. Reload the page if the sound is gone.');
+      toast(rec, 'baluaudio hears nothing here. Reload the page if the sound is gone.');
     }
     if (rec === current) {
       badge(rec);
@@ -220,7 +220,7 @@
   function note(rec) {
     if (rec.noted || !settings.hints) return;
     rec.noted = true;
-    toast(rec, rec.verdict.service ? `Evenkeel is evening out ${rec.verdict.service}` : 'Evenkeel is evening out the sound');
+    toast(rec, rec.verdict.service ? `baluaudio is evening out ${rec.verdict.service}` : 'baluaudio is evening out the sound');
   }
   function toast(rec, text) {
     const host = document.createElement('div');

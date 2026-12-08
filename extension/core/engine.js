@@ -51,13 +51,13 @@
 
   function make(ctx, mode, params, onData) {
     if (mode === 'worklet') {
-      const node = new AudioWorkletNode(ctx, 'evenkeel', {
+      const node = new AudioWorkletNode(ctx, 'baluaudio', {
         numberOfInputs: 1, numberOfOutputs: 1, channelCount: 2, channelCountMode: 'max', processorOptions: params,
       });
       node.port.onmessage = (e) => onData(e.data);
       return { node, mode, set: (p) => node.port.postMessage(p), stop() { node.port.postMessage('stop'); node.disconnect(); } };
     }
-    const core = new root.EvenkeelLeveller(ctx.sampleRate, params);
+    const core = new root.BaluaudioLeveller(ctx.sampleRate, params);
     const node = ctx.createScriptProcessor(1024, 2, 2);
     let next = 0;
     node.onaudioprocess = (e) => {
@@ -68,5 +68,5 @@
     return { node, mode, set: (p) => core.set(p), stop() { node.onaudioprocess = null; node.disconnect(); } };
   }
 
-  root.EvenkeelEngine = { prepare, build };
+  root.BaluaudioEngine = { prepare, build };
 })(globalThis);

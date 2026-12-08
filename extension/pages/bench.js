@@ -2,7 +2,7 @@
 // clip once; after that its answers are replayed, so moving a slider stays quick.
 'use strict';
 importScripts('../core/voice.js', '../core/leveller.js');
-const Voice = self.EvenkeelVoice;
+const Voice = self.BaluaudioVoice;
 const B = 128, BIN = 0.04;
 let clip = null, log = null, model = null;
 
@@ -29,7 +29,7 @@ async function work(params) {
       try { if (b) ears = new Voice.Recorder(new Voice(b, rate)); } catch (e) { ears = null; }
     }
   }
-  const lv = new self.EvenkeelLeveller(rate, Object.assign({}, params, { enabled: true }));
+  const lv = new self.BaluaudioLeveller(rate, Object.assign({}, params, { enabled: true }));
   if (ears) lv.hearWith(ears);
   const total = Math.ceil((n + lv.delay) / B) * B;
   const oL = new Float32Array(total), oR = new Float32Array(total);

@@ -1,6 +1,6 @@
 // Hidden page that evens out a whole tab's sound.
 'use strict';
-const { prepare, build } = globalThis.EvenkeelEngine;
+const { prepare, build } = globalThis.BaluaudioEngine;
 const tabs = new Map(); // tabId -> { stream, ctx, engine, data, badge }
 const panels = new Map(); // port -> tabId
 

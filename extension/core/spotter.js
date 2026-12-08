@@ -68,6 +68,6 @@
     return yes(kind + len, service);
   }
 
-  root.EvenkeelSpotter = { judge, serviceFor };
-  if (typeof module !== 'undefined' && module.exports) module.exports = root.EvenkeelSpotter;
+  root.BaluaudioSpotter = { judge, serviceFor };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.BaluaudioSpotter;
 })(globalThis);

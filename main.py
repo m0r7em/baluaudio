@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opens Evenkeel in a Chromium window of its own, with the plugin already loaded.
+"""Opens baluaudio in a Chromium window of its own, with the plugin already loaded.
 
     python main.py                         open the preview window
     python main.py --screenshot FILE.png   save a picture of it and quit (no window is shown)
@@ -36,7 +36,7 @@ PLACES = [
 
 
 def find_browser():
-    chosen = os.environ.get("EVENKEEL_BROWSER")
+    chosen = os.environ.get("BALUAUDIO_BROWSER")
     if chosen:
         return chosen
     for n in NAMES:
@@ -146,7 +146,7 @@ def picture(target, section):
     target = Path(target).resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
     browser = find_browser()
-    with tempfile.TemporaryDirectory(prefix="evenkeel-", ignore_cleanup_errors=True) as profile:
+    with tempfile.TemporaryDirectory(prefix="baluaudio-", ignore_cleanup_errors=True) as profile:
         base = [browser, *flags(profile), "--headless=new", "--window-size=1280,860", "--hide-scrollbars", "--mute-audio"]
         if os.name == "nt":  # no pipes to hand over there; the browser's own option does it
             subprocess.run([*base, f"--screenshot={target}", "--timeout=6000", page_url(section)], timeout=60)
@@ -175,7 +175,7 @@ def picture(target, section):
 
 def open_window():
     home = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-    profile = Path(home) / "evenkeel" / "preview"
+    profile = Path(home) / "baluaudio" / "preview"
     profile.mkdir(parents=True, exist_ok=True)
     base = [find_browser(), *flags(profile), "--window-size=1280,900"]
     if os.name == "nt":
@@ -193,7 +193,7 @@ def open_window():
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Open Evenkeel in Chromium.")
+    ap = argparse.ArgumentParser(description="Open baluaudio in Chromium.")
     ap.add_argument("--screenshot", metavar="FILE.png")
     ap.add_argument("--show", default="try", choices=["try", "where", "fine", "add"])
     a = ap.parse_args()
