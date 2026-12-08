@@ -48,13 +48,13 @@ jobs:
         run: |
           out=$(npx -y @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/browsers")
           echo "$out"
-          echo "EVENKEEL_BROWSER=$(echo "$out" | tail -1 | cut -d' ' -f2-)" >> "$GITHUB_ENV"
+          echo "BALUAUDIO_BROWSER=$(echo "$out" | tail -1 | cut -d' ' -f2-)" >> "$GITHUB_ENV"
       - name: Make test videos
         run: node tests/media.js "$RUNNER_TEMP/media"
       - name: Run browser checks
         # The Ubuntu 24.04 runners block the user namespaces Chrome's sandbox needs.
         env:
-          EVENKEEL_BROWSER_FLAGS: --no-sandbox
+          BALUAUDIO_BROWSER_FLAGS: --no-sandbox
         run: |
           mkdir -p "$RUNNER_TEMP/shots"
           node tests/browser.js "$RUNNER_TEMP/media" "$RUNNER_TEMP/shots"

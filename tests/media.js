@@ -36,7 +36,7 @@ function ffmpeg(wav, seconds, args, out) {
 }
 
 fs.mkdirSync(OUT, { recursive: true });
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'evk-media-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'baluaudio-media-'));
 const wav = path.join(tmp, 'scene.wav');
 const s = Scene.buildScene(FS);
 writeWav(wav, s.left, s.right, FS);
