@@ -36,7 +36,7 @@ python main.py --screenshot shot.png             # save a picture and quit
 python main.py --screenshot shot.png --show fine # pick a page section: where, fine, add
 ```
 
-Set `EVENKEEL_BROWSER` to the path of a browser binary if none is found.
+Set `BALUAUDIO_BROWSER` to the path of a browser binary if none is found.
 
 ## Tests
 
@@ -60,7 +60,7 @@ pages to it. It needs a folder with two test videos, `long.webm` and `short.webm
 npm run test:browser -- <media folder> [screenshot folder]
 ```
 
-It starts `chromium` by default; set `EVENKEEL_BROWSER` to use another binary.
+It starts `chromium` by default; set `BALUAUDIO_BROWSER` to use another binary.
 
 ## Layout
 
