@@ -77,7 +77,9 @@ Extra browser switches go in `BALUAUDIO_BROWSER_FLAGS`, e.g. `--no-sandbox` wher
 the sandbox cannot start (root, CI).
 
 GitHub Actions (`.github/workflows/tests.yml`) runs the core tests and the browser
-check on every pull request and on pushes to main.
+check on every pull request and on pushes to main. The browser check runs in three
+parallel shards (`ONLY=...`); speech samples, test videos (keyed on `tests/media.js`
+and its sources) and Chrome for Testing are cached between runs.
 
 ## Layout
 
